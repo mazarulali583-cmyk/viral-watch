@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Unlock</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body { font-family: sans-serif; background: #0f172a; color: #fff; padding: 20px; text-align: center; }
+    .box { max-width: 420px; margin: auto; background: #1e293b; padding: 20px; border-radius: 14px; }
+    button { width: 100%; padding: 14px; font-size: 16px; border: 0; border-radius: 10px; background: #22c55e; color: #000; font-weight: bold; cursor: pointer; }
+    button:disabled { background: #475569; color: #cbd5e1; }
+    video { width: 100%; margin-top: 16px; border-radius: 10px; display: none; }
+    .status { margin: 12px 0; color: #cbd5e1; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h3>ভিডিও আনলক করুন</h3>
+    <div class="status" id="status">অবস্থা: অ্যাড ১ বাকি (০/২ সম্পন্ন)</div>
+    <button id="unlockBtn" onclick="startUnlock()">২টি অ্যাড দেখে ভিডিও দেখুন</button>
+    <video id="player" controls playsinline>
+      <source id="videoSrc" src="" type="video/mp4" />
+    </video>
+  </div>
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    const params = new URLSearchParams(window.location.search);
+    const vid = params.get("v") || "demo1";
+    const VIDEOS = {
+      demo1: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
+    };
+    async function playAdsGramReward(blockId) {
+      return new Promise((resolve) => setTimeout(() => resolve({ done: true }), 5000));
+    }
+    async function startUnlock() {
+      const btn = document.getElementById("unlockBtn");
+      const status = document.getElementById("status");
+      btn.disabled = true;
+      try {
+        status.innerText = "অ্যাড ১ চলছে... (১/২)";
+        await playAdsGramReward("YOUR_BLOCK_ID_1");
+        status.innerText = "অ্যাড ২ চলছে... (২/২)";
+        await playAdsGramReward("YOUR_BLOCK_ID_2");
+        status.innerText = "সম্পন্ন! ভিডিও চালু হচ্ছে।";
+        const player = document.getElementById("player");
+        document.getElementById("videoSrc").src = VIDEOS[vid] || VIDEOS.demo1;
+        player.load();
+        player.style.display = "block";
+        player.play();
+        btn.style.display = "none";
+      } catch (e) {
+        btn.disabled = false;
+        status.innerText = "অ্যাড শেষ হয়নি। আবার চেষ্টা করুন।";
+      }
+    }
+  </script>
+</body>
+</html>
